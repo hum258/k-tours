@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>K Tours | خالد بعلبكي | أبو عدي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg-page: #f5f2ec;
+      --bg-surface: #fcfbf8;
+      --bg-soft: #eae4da;
+      --navy: #1f3644;
+      --gold: #b58341;
+      --gold-soft: #f2e7d5;
+      --ok-green: #219653;
+      --text-main: #213038;
+      --text-muted: #5d6c75;
+      --border: #e1dbd0;
+      --shadow-soft: 0 12px 32px rgba(31, 54, 68, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* شاشة الدخول البسيطة: اختيار كفان أو كراكب قبل الدخول للموقع */
+    .role-gateway {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(245, 242, 236, 0.96);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .role-gateway.hidden {
+      display: none;
+    }
+
+    .role-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .role-stack {
+      line-height: 1.35;
+      margin-bottom: 1rem;
+    }
+
+    .role-company {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .role-name {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .role-kunya {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .role-question {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 1rem;
+    }
+
+    .role-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    /* الأزرار الفضية الهادئة */
+    .silver-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.35rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-decoration: none;
+      color: var(--navy);
+      background: linear-gradient(145deg, #ffffff 0%, #e7ecf1 50%, #cfd7e0 100%);
+      border: 1.5px solid #bcc6d0;
+      box-shadow: 0 5px 15px rgba(31, 54, 68, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .silver-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+      animation: silverGlide 4.5s infinite ease-in-out;
+    }
+
+    @keyframes silverGlide {
+      0%, 65% { left: -130%; }
+      100% { left: 150%; }
+    }
+
+    .silver-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .silver-btn-sm {
+      padding: 0.42rem 0.75rem;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+
+    /* الهيدر: أولاً اسم الشركة، تحته خالد بعلبكي، تحته أبو عدي */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(245, 242, 236, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 980px;
+      margin: auto;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .identity-stack {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.28;
+    }
+
+    .id-company {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .id-person {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .id-kunya {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .header-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      background: var(--gold-soft);
+      color: #85581e;
+      border: 1px solid rgba(181, 131, 65, 0.28);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    /* واجهة العرض وصورة الفان */
+    .hero-simple {
+      max-width: 980px;
+      margin: auto;
+      padding: 1.2rem 1rem 1rem;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    .hero-simple h1 {
+      font-size: clamp(1.2rem, 3.6vw, 1.65rem);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.38;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-simple p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .van-frame {
+      background: var(--bg-surface);
+      padding: 0.5rem;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .van-frame img {
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* قسم الخريطة والوجهة والملاحظات بدون قوائم مناطق معقدة */
+    .trip-section {
+      max-width: 920px;
+      margin: 0.5rem auto 2.5rem;
+      padding: 0 1rem;
+    }
+
+    .trip-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.1rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .loc-bar {
+      background: #f5f2ec;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .loc-left {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      min-width: 0;
+    }
+
+    .check-circle {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ok-green);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .check-circle.show {
+      display: inline-flex;
+    }
+
+    .map-box {
+      position: relative;
+      width: 100%;
+      height: clamp(350px, 50vh, 440px);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #eae4da;
+    }
+
+    #lebanonMap {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .status-strip {
+      margin-top: 0.75rem;
+      background: #f8f6f1;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 0.65rem 0.8rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      text-align: center;
+    }
+
+    .status-cell span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .status-cell strong {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .field {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .field textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background-color: #f6f4ef;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 500;
+      resize: vertical;
+      min-height: 62px;
+      outline: none;
+    }
+
+    .confirm-note {
+      display: none;
+      margin-top: 0.75rem;
+      background: rgba(33, 150, 83, 0.1);
+      border: 1px solid rgba(33, 150, 83, 0.35);
+      border-radius: 12px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .confirm-note.show {
+      display: block;
+    }
+
+    .btns-row {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 780px) {
+      .hero-simple {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .status-strip {
+        grid-template-columns: 1fr;
+      }
+      .btns-row .silver-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- نافذة دخول بسيطة قبل الموقع: كفان أو كراكب -->
+  <div class="role-gateway" id="roleGateway">
+    <div class="role-box">
+      <div class="role-stack">
+        <span class="role-company">K Tours</span>
+        <span class="role-name">خالد بعلبكي</span>
+        <span class="role-kunya">أبو عدي</span>
+      </div>
+      <div class="role-question">بدك تدخل كفان ولا راكب؟</div>
+      <div class="role-buttons">
+        <button type="button" class="silver-btn" onclick="enterAs('van')">
+          <span>🚐 دخول كفان (السائق)</span>
+        </button>
+        <button type="button" class="silver-btn" onclick="enterAs('rider')">
+          <span>🙋 دخول كراكب</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الهيدر: أولاً اسم الشركة، تحته خالد بعلبكي، تحته أبو عدي -->
+  <header>
+    <div class="nav-wrap">
+      <div class="identity-stack">
+        <span class="id-company">K Tours</span>
+        <span class="id-person">خالد بعلبكي</span>
+        <span class="id-kunya">أبو عدي</span>
+      </div>
+
+      <div class="header-right-actions">
+        <span class="mode-pill" id="activeRolePill">وضع: راكب</span>
+        <button type="button" class="silver-btn silver-btn-sm" onclick="reopenRoleGateway()">تبديل الدخول</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- واجهة العرض وصورة الفان -->
+  <section class="hero-simple">
+    <div>
+      <h1>نقل مريح في لبنان مع أبو عدي</h1>
+      <p>فان 14 راكب لخدمة الطلاب، الموظفين، العائلات، وتوصيلات لبنان.</p>
+      <a href="#map-area" class="silver-btn">
+        <span>الانتقال إلى الخريطة</span>
+      </a>
+    </div>
+
+    <div class="van-frame">
+      <img src="van-luxury.jpg" alt="فان 14 راكب - K Tours - خالد بعلبكي أبو عدي" />
+    </div>
+  </section>
+
+  <!-- قسم الخريطة وتحديد الوجهة والملاحظات -->
+  <section id="map-area" class="trip-section">
+    <div class="trip-card">
+      <div class="loc-bar">
+        <div class="loc-left">
+          <span class="check-circle" id="locCheck">✓</span>
+          <span id="locStatusText">حدد موقعك ثم اضغط على الخريطة لتحديد الوجهة</span>
+        </div>
+        <button type="button" class="silver-btn silver-btn-sm" onclick="locateUserNow()">
+          <span>📍 تحديد موقعي</span>
+        </button>
+      </div>
+
+      <div class="map-box">
+        <div id="lebanonMap"></div>
+      </div>
+
+      <div class="status-strip">
+        <div class="status-cell">
+          <span>كم صرنا ماشين</span>
+          <strong id="kmCounterText">0 كم</strong>
+        </div>
+        <div class="status-cell">
+          <span>حالة السيارة</span>
+          <strong id="carStateText">بانتظار التحريك</strong>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="destNoteInput">الوجهة بدي روح وين والملاحظات</label>
+        <textarea id="destNoteInput" placeholder="اكتب وين بدك تروح أو أي ملاحظة... (ويمكنك أيضاً النقر أو سحب دبوس الوجهة على الخريطة)"></textarea>
+      </div>
+
+      <div class="confirm-note" id="confirmNoteBox"></div>
+
+      <div class="btns-row">
+        <button type="button" class="silver-btn" onclick="submitRiderRequest()">
+          <span>تأكيد الطلب</span>
+        </button>
+        <button type="button" class="silver-btn" id="driverMoveBtn" onclick="driverMoveVehicle()">
+          <span>تم تحريك السيارة</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    let currentRole = 'rider';
+    let pickup = { name: "الموقع الحالي", lat: 33.8167, lng: 35.8500 };
+    let dropoff = { name: "الوجهة على الخريطة", lat: 33.8938, lng: 35.5018 };
+    let map, pickupMarker, dropoffMarker, vanMarker, routeLine;
+    let routeCoords = [];
+    let moveInterval = null;
+    let totalKm = 45;
+
+    function enterAs(role) {
+      currentRole = role;
+      document.getElementById('roleGateway').classList.add('hidden');
+      document.getElementById('activeRolePill').textContent = role === 'van' ? "وضع: فان (السائق)" : "وضع: راكب";
+    }
+
+    function reopenRoleGateway() {
+      document.getElementById('roleGateway').classList.remove('hidden');
+    }
+
+    function makePin(label, bg) {
+      return L.divIcon({
+        className: 'pin-item',
+        html: `<div style="background:${bg};color:#fff;padding:3px 9px;border-radius:999px;font-family:Cairo,sans-serif;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.22);">${label}</div>`,
+        iconSize: [84, 24],
+        iconAnchor: [42, 12]
+      });
+    }
+
+    function makeVanIcon() {
+      return L.divIcon({
+        className: 'van-item',
+        html: `<div style="background:#1f3644;color:#f7e4c1;padding:4px 10px;border-radius:999px;font-family:Cairo,sans-serif;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #b58341;box-shadow:0 4px 14px rgba(31,54,68,0.35);">🚐 الفان</div>`,
+        iconSize: [74, 26],
+        iconAnchor: [37, 13]
+      });
+    }
+
+    function initMap() {
+      map = L.map('lebanonMap', { zoomControl: true }).setView([33.85, 35.85], 8);
+
+      const streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Esri Street Map'
+      });
+      const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Esri Satellite'
+      });
+
+      streetLayer.addTo(map);
+      L.control.layers({ "خريطة الطرق": streetLayer, "قمر صناعي": satelliteLayer }).addTo(map);
+
+      pickupMarker = L.marker([pickup.lat, pickup.lng], {
+        icon: makePin('📍 موقعي', '#219653'),
+        draggable: true
+      }).addTo(map);
+
+      dropoffMarker = L.marker([dropoff.lat, dropoff.lng], {
+        icon: makePin('🏁 الوجهة', '#b58341'),
+        draggable: true
+      }).addTo(map);
+
+      vanMarker = L.marker([pickup.lat, pickup.lng], {
+        icon: makeVanIcon()
+      }).addTo(map);
+
+      pickupMarker.on('dragend', async (e) => {
+        const p = e.target.getLatLng();
+        const label = await getStreetOrArea(p.lat, p.lng);
+        pickup = { name: label, lat: p.lat, lng: p.lng };
+        setLocationCheck(label);
+        drawRoute(false);
+      });
+
+      dropoffMarker.on('dragend', async (e) => {
+        const p = e.target.getLatLng();
+        const label = await getStreetOrArea(p.lat, p.lng);
+        dropoff = { name: label, lat: p.lat, lng: p.lng };
+        drawRoute(false);
+      });
+
+      // النقر على الخريطة يحدد الوجهة فوراً بدون قوائم مناطق معقدة
+      map.on('click', async (e) => {
+        const label = await getStreetOrArea(e.latlng.lat, e.latlng.lng);
+        dropoff = { name: label, lat: e.latlng.lat, lng: e.latlng.lng };
+        dropoffMarker.setLatLng([e.latlng.lat, e.latlng.lng]);
+        const box = document.getElementById('destNoteInput');
+        if (!box.value.trim()) {
+          box.value = `بدي روح إلى: ${label}`;
+        }
+        drawRoute(false);
+      });
+
+      drawRoute(true);
+    }
+
+    function setLocationCheck(label) {
+      document.getElementById('locCheck').classList.add('show');
+      document.getElementById('locStatusText').textContent = label;
+    }
+
+    async function getStreetOrArea(lat, lng) {
+      let street = "";
+      let area = "";
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17&addressdetails=1&accept-language=ar`);
+        if (res.ok) {
+          const d = await res.json();
+          const a = d.address || {};
+          street = a.road || a.pedestrian || a.highway || a.residential || a.street || "";
+          area = a.suburb || a.neighbourhood || a.town || a.city || a.village || a.state || "";
+        }
+      } catch (e) {}
+
+      if (!street) {
+        try {
+          const q = `[out:json][timeout:5];way(around:120,${lat},${lng})["highway"]["name"];out tags 1;`;
+          const ov = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(q)}`);
+          if (ov.ok) {
+            const j = await ov.json();
+            if (j.elements && j.elements[0] && j.elements[0].tags) {
+              street = j.elements[0].tags["name:ar"] || j.elements[0].tags.name || "";
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (street && area) return `شارع ${street.replace(/^شارع\s*/i, '')} - ${area}`;
+      if (street) return `شارع ${street.replace(/^شارع\s*/i, '')}`;
+      if (area) return `شارع المنطقة - ${area}`;
+      return `الموقع (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+    }
+
+    // تحديد موقع المستخدم فوراً مع إشارة الصح حتى لو كان في سوريا
+    function locateUserNow() {
+      const txt = document.getElementById('locStatusText');
+      if (!navigator.geolocation) return;
+      txt.textContent = "جاري تحديد الموقع والشارع...";
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const label = await getStreetOrArea(lat, lng);
+
+          pickup = { name: label, lat, lng };
+          pickupMarker.setLatLng([lat, lng]);
+          vanMarker.setLatLng([lat, lng]);
+          setLocationCheck(label);
+          map.setView([lat, lng], 16, { animate: true });
+          await drawRoute(false);
+        },
+        () => {
+          txt.textContent = "فعّل GPS أو اسحب دبوس الموقع على الخريطة";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return Math.max(2, Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 1.25));
+    }
+
+    async function drawRoute(fit) {
+      if (moveInterval) {
+        clearInterval(moveInterval);
+        moveInterval = null;
+      }
+
+      let km = calcDistanceKm(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng);
+      let coords = [[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]];
+
+      try {
+        const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${pickup.lng},${pickup.lat};${dropoff.lng},${dropoff.lat}?overview=full&geometries=geojson`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.routes && data.routes[0]) {
+            km = Math.max(1, Math.round(data.routes[0].distance / 1000));
+            coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+          }
+        }
+      } catch (e) {}
+
+      totalKm = km;
+      routeCoords = coords;
+      document.getElementById('kmCounterText').textContent = `0 / ${totalKm} كم`;
+      document.getElementById('carStateText').textContent = `بانتظار التحريك`;
+
+      if (routeLine) map.removeLayer(routeLine);
+      routeLine = L.polyline(routeCoords, {
+        color: '#1f3644',
+        weight: 4,
+        opacity: 0.88
+      }).addTo(map);
+
+      vanMarker.setLatLng([pickup.lat, pickup.lng]);
+      if (fit) {
+        map.fitBounds(routeLine.getBounds(), { padding: [38, 38] });
+      }
+    }
+
+    function submitRiderRequest() {
+      const noteText = document.getElementById('destNoteInput').value.trim();
+      const box = document.getElementById('confirmNoteBox');
+      box.classList.add('show');
+      box.innerHTML =
+        `✓ تم تأكيد طلبك عبر الموقع — الموقع: <b>${pickup.name}</b>` +
+        (noteText ? ` — التفاصيل: <b>${noteText}</b>` : ` — الوجهة المحددة على الخريطة: <b>${dropoff.name}</b>`);
+    }
+
+    // زر من عند السائق: "تم تحريك السيارة" -> يعرض على الخريطة حركة السيارة وكم كيلو صرنا ماشين
+    function driverMoveVehicle() {
+      if (!routeCoords.length) return;
+      if (moveInterval) clearInterval(moveInterval);
+
+      let i = 0;
+      const last = routeCoords.length - 1;
+      const step = Math.max(1, Math.floor(last / 50));
+      document.getElementById('carStateText').textContent = `السيارة عم تمشي`;
+
+      moveInterval = setInterval(() => {
+        if (i >= last) {
+          clearInterval(moveInterval);
+          vanMarker.setLatLng(routeCoords[last]);
+          document.getElementById('kmCounterText').textContent = `${totalKm} / ${totalKm} كم`;
+          document.getElementById('carStateText').textContent = `وصلت`;
+          return;
+        }
+        vanMarker.setLatLng(routeCoords[i]);
+        const walked = Math.min(totalKm, Math.max(1, Math.round((i / last) * totalKm)));
+        document.getElementById('kmCounterText').textContent = `${walked} / ${totalKm} كم`;
+        i += step;
+      }, 240);
+    }
+
+    window.addEventListener('DOMContentLoaded', initMap);
+  </script>
+</body>
+</html>
