@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>K Tours | خالد بعلبكي - أبو عدي | نقل مريح في لبنان</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg-page: #f5f2ec;
+      --bg-surface: #fcfbf8;
+      --bg-soft: #eae4da;
+      --navy: #1f3644;
+      --gold: #b58341;
+      --gold-soft: #f2e7d5;
+      --text-main: #213038;
+      --text-muted: #5d6c75;
+      --border: #e1dbd0;
+      --shadow-soft: 0 14px 36px rgba(31, 54, 68, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 86% 10%, rgba(181, 131, 65, 0.08), transparent 42%),
+        radial-gradient(circle at 12% 85%, rgba(31, 54, 68, 0.05), transparent 45%);
+      color: var(--text-main);
+      line-height: 1.8;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* الشريط العلوي المتجاوب مع الآيفون وكل الجوالات */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(245, 242, 236, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1060px;
+      margin: auto;
+      padding: 0.78rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #f3f6f9, #cfd7df);
+      border: 1px solid #bec8d2;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 12px rgba(31, 54, 68, 0.1);
+    }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .brand-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .brand-main-name {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .kunya-pill {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--gold-soft);
+      color: #85581e;
+      border: 1px solid rgba(181, 131, 65, 0.28);
+      padding: 0.08rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .top-contacts {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .contact-chip {
+      text-decoration: none;
+      color: var(--navy);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 0.38rem 0.8rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* الأزرار الفضية السحرية */
+    .silver-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.92rem 1.95rem;
+      border-radius: 15px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      text-decoration: none;
+      color: var(--navy);
+      background: linear-gradient(145deg, #ffffff 0%, #e7ecf1 48%, #cfd7e0 100%);
+      border: 1.5px solid #bcc6d0;
+      box-shadow:
+        0 8px 22px rgba(31, 54, 68, 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .silver-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+      animation: silverGlide 4s infinite ease-in-out;
+    }
+
+    @keyframes silverGlide {
+      0%, 60% { left: -130%; }
+      100% { left: 150%; }
+    }
+
+    .silver-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 13px 28px rgba(31, 54, 68, 0.18), inset 0 1px 0 #ffffff;
+    }
+
+    .silver-btn:active {
+      transform: scale(0.985);
+    }
+
+    .silver-btn-sm {
+      padding: 0.55rem 1rem;
+      font-size: 0.86rem;
+      border-radius: 11px;
+    }
+
+    /* القسم الأول: واجهة العرض وصورة الفان */
+    .showcase-hero {
+      max-width: 1060px;
+      margin: auto;
+      padding: clamp(1.4rem, 4.5vw, 2.6rem) 1rem 1.8rem;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      align-items: center;
+      gap: clamp(1.4rem, 4vw, 2.4rem);
+    }
+
+    .offer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: var(--gold-soft);
+      color: #85581e;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 0.85rem;
+    }
+
+    .showcase-hero h2 {
+      font-size: clamp(1.5rem, 4.8vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.38;
+      color: var(--navy);
+      margin-bottom: 0.85rem;
+    }
+
+    .showcase-hero p {
+      font-size: clamp(0.95rem, 3.4vw, 1.05rem);
+      color: var(--text-muted);
+      margin-bottom: 1.55rem;
+    }
+
+    .van-card {
+      background: var(--bg-surface);
+      padding: clamp(0.55rem, 2vw, 0.85rem);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      animation: gentleFloat 6s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .van-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 18px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .van-caption-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.75rem 0.5rem 0.2rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .vip-tag {
+      background: var(--gold-soft);
+      color: #85581e;
+      padding: 0.2rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    /* القسم التفاعلي بأسلوب يلا غو لداخل لبنان فقط */
+    .yallago-section {
+      max-width: 980px;
+      margin: 0.6rem auto 3.2rem;
+      padding: 0 1rem;
+    }
+
+    .yallago-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .yallago-top-bar {
+      padding: 1.15rem 1.3rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: #f8f6f1;
+    }
+
+    .yallago-top-bar h3 {
+      font-size: clamp(1.18rem, 4vw, 1.45rem);
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .yallago-top-bar p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .yallago-body {
+      padding: clamp(1.1rem, 3.8vw, 1.8rem);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 0.82rem 0.9rem;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background-color: #f6f4ef;
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 68px;
+      font-weight: 500;
+      margin-top: 0.9rem;
+    }
+
+    /* خريطة لبنان الحقيقية الكاملة */
+    .lebanon-map-box {
+      position: relative;
+      width: 100%;
+      height: clamp(390px, 58vh, 520px);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #eae4da;
+    }
+
+    #lebanonMap {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .map-floating-status {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      left: 12px;
+      z-index: 600;
+      background: rgba(252, 251, 248, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.65rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      box-shadow: 0 6px 20px rgba(31, 54, 68, 0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #219653;
+      box-shadow: 0 0 8px rgba(33, 150, 83, 0.7);
+      flex-shrink: 0;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
+
+    .status-label {
+      font-size: clamp(0.84rem, 3vw, 0.94rem);
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* شريط الأجرة التقديرية والمسافة والوقت بأسلوب يلا غو */
+    .fare-bar {
+      margin-top: 1.1rem;
+      background: #f8f6f1;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      text-align: center;
+    }
+
+    .fare-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.7rem 0.5rem;
+    }
+
+    .fare-box span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .fare-box strong {
+      display: block;
+      font-size: clamp(1rem, 3.5vw, 1.2rem);
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 0.1rem;
+    }
+
+    .cta-actions {
+      margin-top: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.6rem 1rem calc(1.6rem + env(safe-area-inset-bottom));
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 820px) {
+      .showcase-hero {
+        grid-template-columns: 1fr;
+      }
+      .controls-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-wrap {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+      }
+      .brand-name-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+      }
+      .top-contacts {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .contact-chip {
+        flex: 1;
+        text-align: center;
+        font-size: 0.78rem;
+      }
+      .fare-bar {
+        grid-template-columns: 1fr;
+      }
+      .silver-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">
+        <div class="brand-badge">K</div>
+        <div class="brand-info">
+          <div class="brand-name-row">
+            <span class="brand-main-name">خالد بعلبكي</span>
+            <span class="kunya-pill">أبو عدي • K Tours</span>
+          </div>
+          <span class="brand-sub">معنا الطريق أريح • خدمات النقل في لبنان</span>
+        </div>
+      </a>
+
+      <div class="top-contacts" dir="ltr">
+        <a class="contact-chip" href="https://wa.me/96171042275" target="_blank" rel="noopener">WhatsApp: +961 71 042 275</a>
+        <a class="contact-chip" href="tel:+96178958703">Mobile: +961 78 958 703</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- الواجهة الأولى: العرض وصورة الفان -->
+  <section class="showcase-hero">
+    <div>
+      <span class="offer-badge">عرض خاص • نقل داخل لبنان فقط • فان 14 راكب</span>
+      <h2>تنقلاتك داخل لبنان أسرع وأريح مع خالد بعلبكي (أبو عدي)</h2>
+      <p>
+        فان حديث ومكيّف بسعة <strong>14 راكب</strong> لنقل الطلاب، الموظفين، العائلات، وتوصيلات المطار وكافة المناطق اللبنانية. حدد موقعك على خريطة لبنان الحقيقية، اعرف الأجرة التقديرية فوراً، وتابع السيارة على المسار بأسلوب يلا غو.
+      </p>
+
+      <a href="#yallago-map" class="silver-btn">
+        <span>اطلب رحلتك في لبنان الآن</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+      </a>
+    </div>
+
+    <div class="van-card">
+      <img src="van-luxury.jpg" alt="فان 14 راكب - K Tours - خالد بعلبكي أبو عدي" />
+      <div class="van-caption-bar">
+        <span>فان مكيّف ومريح • داخل لبنان فقط</span>
+        <span class="vip-tag">14 راكب VIP</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- القسم التفاعلي بأسلوب يلا غو على خريطة لبنان الحقيقية -->
+  <section id="yallago-map" class="yallago-section">
+    <div class="yallago-shell">
+      <div class="yallago-top-bar">
+        <div>
+          <h3>خريطة لبنان الحية وتقدير الرحلة (أسلوب يلا غو)</h3>
+          <p>اختر نقطة الانطلاق والوجهة داخل لبنان أو اضغط على الخريطة لتشاهدهما مع المسار والأجرة</p>
+        </div>
+        <button type="button" class="silver-btn silver-btn-sm" onclick="detectMyLocation()">
+          <span>📍 حدد موقعي الآن</span>
+        </button>
+      </div>
+
+      <div class="yallago-body">
+        <div class="controls-row">
+          <div class="field">
+            <label for="fromLebArea">من منطقة في لبنان</label>
+            <select id="fromLebArea" onchange="onAreaSelect()">
+              <option value="custom_pin">📍 موقع محدد على الخريطة</option>
+              <option value="bekaa" selected>البقاع (شتورا / زحلة)</option>
+              <option value="baalbek">بعلبك - الهرمل</option>
+              <option value="west_bekaa">البقاع الغربي (جب جنين / مشغرة)</option>
+              <option value="beirut">بيروت</option>
+              <option value="airport">مطار رفيق الحريري الدولي</option>
+              <option value="mount_lebanon">جبل لبنان (عاليه / بحمدون)</option>
+              <option value="tripoli">الشمال - طرابلس</option>
+              <option value="saida">الجنوب - صيدا</option>
+              <option value="tyre">الجنوب - صور</option>
+              <option value="nabatieh">النبطية</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="toLebArea">إلى منطقة في لبنان</label>
+            <select id="toLebArea" onchange="onAreaSelect()">
+              <option value="custom_pin">🏁 وجهة محددة على الخريطة</option>
+              <option value="beirut" selected>بيروت</option>
+              <option value="airport">مطار رفيق الحريري الدولي</option>
+              <option value="bekaa">البقاع (شتورا / زحلة)</option>
+              <option value="baalbek">بعلبك - الهرمل</option>
+              <option value="west_bekaa">البقاع الغربي</option>
+              <option value="mount_lebanon">جبل لبنان (عاليه / بحمدون)</option>
+              <option value="tripoli">الشمال - طرابلس</option>
+              <option value="saida">الجنوب - صيدا</option>
+              <option value="tyre">الجنوب - صور</option>
+              <option value="nabatieh">النبطية</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="passengersCount">عدد الركاب</label>
+            <select id="passengersCount" onchange="updateRouteAndFare()">
+              <option value="1">راكب واحد</option>
+              <option value="2">راكبان (2)</option>
+              <option value="4">3 إلى 5 ركاب</option>
+              <option value="8">6 إلى 10 ركاب</option>
+              <option value="14">الفان كامل (14 راكب)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- خريطة لبنان الحقيقية -->
+        <div class="lebanon-map-box">
+          <div class="map-floating-status">
+            <div class="status-left">
+              <span class="live-dot"></span>
+              <span class="status-label" id="mapStatusLabel">المسار جاهز على خريطة لبنان</span>
+            </div>
+            <button type="button" class="silver-btn silver-btn-sm" onclick="runVanOnMap()">
+              <span>🚐 حرّك السيارة على المسار</span>
+            </button>
+          </div>
+          <div id="lebanonMap"></div>
+        </div>
+
+        <!-- الأجرة التقديرية والمسافة والوقت -->
+        <div class="fare-bar">
+          <div class="fare-box">
+            <span>المسافة داخل لبنان</span>
+            <strong id="distVal">-- كم</strong>
+          </div>
+          <div class="fare-box">
+            <span>الوقت المتوقع</span>
+            <strong id="timeVal">-- دقيقة</strong>
+          </div>
+          <div class="fare-box">
+            <span>الأجرة التقديرية</span>
+            <strong id="fareVal">-- $</strong>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="notesBox">ملاحظات إضافية (اختياري)</label>
+          <textarea id="notesBox" placeholder="مثال: جامعة، مدرسة، شركة، أو توقيت محدد داخل لبنان..."></textarea>
+        </div>
+
+        <div class="cta-actions">
+          <button type="button" class="silver-btn" style="max-width: 400px;" onclick="sendWhatsAppOrder()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span>تأكيد الطلب وإرسال الموقع</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>K Tours — خالد بعلبكي (أبو عدي)</strong> | خدمات النقل داخل لبنان</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const WHATSAPP_NUMBER = "96171042275";
+
+    const LEBANON_AREAS = {
+      bekaa:         { name: "البقاع (شتورا / زحلة)", lat: 33.8167, lng: 35.8500 },
+      baalbek:       { name: "بعلبك - الهرمل", lat: 34.0058, lng: 36.2181 },
+      west_bekaa:    { name: "البقاع الغربي (جب جنين)", lat: 33.6289, lng: 35.7833 },
+      beirut:        { name: "بيروت", lat: 33.8938, lng: 35.5018 },
+      airport:       { name: "مطار رفيق الحريري الدولي", lat: 33.8209, lng: 35.4884 },
+      mount_lebanon: { name: "جبل لبنان (عاليه / بحمدون)", lat: 33.8050, lng: 35.6000 },
+      tripoli:       { name: "الشمال - طرابلس", lat: 34.4367, lng: 35.8497 },
+      saida:         { name: "الجنوب - صيدا", lat: 33.5631, lng: 35.3689 },
+      tyre:          { name: "الجنوب - صور", lat: 33.2705, lng: 35.2038 },
+      nabatieh:      { name: "النبطية", lat: 33.3779, lng: 35.4839 }
+    };
+
+    let pickup = { ...LEBANON_AREAS.bekaa };
+    let dropoff = { ...LEBANON_AREAS.beirut };
+    let nextTapTarget = 'pickup';
+    let map, pickupMarker, dropoffMarker, vanMarker, routeLine;
+    let routeCoords = [];
+    let animTimer = null;
+    let tripMeta = { km: 45, timeText: "55 دقيقة", fareText: "10 - 14 $" };
+
+    function makePin(text, color) {
+      return L.divIcon({
+        className: 'pin-lbl',
+        html: `<div style="background:${color};color:#fff;padding:4px 11px;border-radius:999px;font-family:Cairo,sans-serif;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.24);border:2px solid #fff;">${text}</div>`,
+        iconSize: [100, 28],
+        iconAnchor: [50, 14]
+      });
+    }
+
+    function makeVanPin() {
+      return L.divIcon({
+        className: 'van-lbl',
+        html: `<div style="background:#1f3644;color:#f7e4c1;padding:5px 12px;border-radius:999px;font-family:Cairo,sans-serif;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(31,54,68,0.36);border:2px solid #b58341;">🚐 فان أبو عدي</div>`,
+        iconSize: [112, 30],
+        iconAnchor: [56, 15]
+      });
+    }
+
+    function initLebanonMap() {
+      // تركيز الخريطة الحقيقية على لبنان
+      map = L.map('lebanonMap', { zoomControl: true }).setView([33.85, 35.85], 8);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+
+      pickupMarker = L.marker([pickup.lat, pickup.lng], {
+        icon: makePin('📍 الانطلاق', '#219653'),
+        draggable: true
+      }).addTo(map);
+
+      dropoffMarker = L.marker([dropoff.lat, dropoff.lng], {
+        icon: makePin('🏁 الوجهة', '#b58341'),
+        draggable: true
+      }).addTo(map);
+
+      vanMarker = L.marker([pickup.lat, pickup.lng], {
+        icon: makeVanPin()
+      }).addTo(map);
+
+      pickupMarker.on('dragend', async (e) => {
+        const p = e.target.getLatLng();
+        const placeName = await lookupPlaceName(p.lat, p.lng);
+        pickup = { name: placeName, lat: p.lat, lng: p.lng };
+        document.getElementById('fromLebArea').value = 'custom_pin';
+        updateRouteAndFare();
+      });
+
+      dropoffMarker.on('dragend', async (e) => {
+        const p = e.target.getLatLng();
+        const placeName = await lookupPlaceName(p.lat, p.lng);
+        dropoff = { name: placeName, lat: p.lat, lng: p.lng };
+        document.getElementById('toLebArea').value = 'custom_pin';
+        updateRouteAndFare();
+      });
+
+      map.on('click', async (e) => {
+        const placeName = await lookupPlaceName(e.latlng.lat, e.latlng.lng);
+        if (nextTapTarget === 'pickup') {
+          pickup = { name: placeName, lat: e.latlng.lat, lng: e.latlng.lng };
+          pickupMarker.setLatLng([e.latlng.lat, e.latlng.lng]);
+          document.getElementById('fromLebArea').value = 'custom_pin';
+          nextTapTarget = 'dropoff';
+          document.getElementById('mapStatusLabel').textContent = `تم تحديد الانطلاق (${placeName}) — اضغط لتحديد الوجهة`;
+        } else {
+          dropoff = { name: placeName, lat: e.latlng.lat, lng: e.latlng.lng };
+          dropoffMarker.setLatLng([e.latlng.lat, e.latlng.lng]);
+          document.getElementById('toLebArea').value = 'custom_pin';
+          nextTapTarget = 'pickup';
+          document.getElementById('mapStatusLabel').textContent = `تم تحديد الوجهة (${placeName}) — المسار جاهز`;
+        }
+        updateRouteAndFare();
+      });
+
+      updateRouteAndFare();
+    }
+
+    async function lookupPlaceName(lat, lng) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=ar`);
+        if (res.ok) {
+          const d = await res.json();
+          const a = d.address || {};
+          const name = a.suburb || a.neighbourhood || a.town || a.city || a.village || a.state || "";
+          if (name) return `${name} - لبنان`;
+        }
+      } catch (e) {}
+      return `موقع في لبنان (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+    }
+
+    function onAreaSelect() {
+      const fKey = document.getElementById('fromLebArea').value;
+      const tKey = document.getElementById('toLebArea').value;
+
+      if (fKey !== 'custom_pin' && LEBANON_AREAS[fKey]) {
+        pickup = { ...LEBANON_AREAS[fKey] };
+        pickupMarker.setLatLng([pickup.lat, pickup.lng]);
+      }
+      if (tKey !== 'custom_pin' && LEBANON_AREAS[tKey]) {
+        dropoff = { ...LEBANON_AREAS[tKey] };
+        dropoffMarker.setLatLng([dropoff.lat, dropoff.lng]);
+      }
+      updateRouteAndFare();
+    }
+
+    function detectMyLocation() {
+      const lbl = document.getElementById('mapStatusLabel');
+      if (!navigator.geolocation) return;
+      lbl.textContent = "📍 جاري تحديد موقعك داخل لبنان...";
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const name = await lookupPlaceName(lat, lng);
+          pickup = { name, lat, lng };
+          pickupMarker.setLatLng([lat, lng]);
+          document.getElementById('fromLebArea').value = 'custom_pin';
+          lbl.textContent = `📍 موقعك الحالي: ${name}`;
+          updateRouteAndFare();
+        },
+        () => {
+          lbl.textContent = "فعّل GPS أو اضغط على موقعك مباشرة على خريطة لبنان";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return Math.max(2, Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 1.28));
+    }
+
+    async function updateRouteAndFare() {
+      if (animTimer) {
+        clearInterval(animTimer);
+        animTimer = null;
+      }
+
+      const passengers = parseInt(document.getElementById('passengersCount').value, 10);
+      let km = haversineKm(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng);
+      let mins = Math.max(8, Math.round((km / 52) * 60) + 8);
+      let coords = [[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]];
+
+      try {
+        const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${pickup.lng},${pickup.lat};${dropoff.lng},${dropoff.lat}?overview=full&geometries=geojson`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.routes && data.routes[0]) {
+            km = Math.max(1, Math.round(data.routes[0].distance / 1000));
+            mins = Math.max(6, Math.round(data.routes[0].duration / 60));
+            coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+          }
+        }
+      } catch (e) {}
+
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      const timeText = h > 0 ? `${h} س و ${m} د` : `${m} دقيقة`;
+
+      const base = 3;
+      const perKm = 0.18;
+      const perPerson = Math.max(4, Math.round(base + km * perKm));
+      let fareText = "";
+      if (passengers >= 14) {
+        const fullVan = Math.round(perPerson * 7.2);
+        fareText = `${fullVan} - ${fullVan + 12} $`;
+      } else if (passengers === 1) {
+        fareText = `${perPerson} - ${perPerson + 3} $`;
+      } else {
+        const grp = Math.round(perPerson * passengers * 0.88);
+        fareText = `${grp} - ${grp + 6} $`;
+      }
+
+      tripMeta = { km, timeText, fareText };
+      routeCoords = coords;
+
+      document.getElementById('distVal').textContent = `${km} كم`;
+      document.getElementById('timeVal').textContent = timeText;
+      document.getElementById('fareVal').textContent = fareText;
+
+      if (routeLine) map.removeLayer(routeLine);
+      routeLine = L.polyline(routeCoords, {
+        color: '#1f3644',
+        weight: 4.5,
+        opacity: 0.9
+      }).addTo(map);
+
+      vanMarker.setLatLng([pickup.lat, pickup.lng]);
+      map.fitBounds(routeLine.getBounds(), { padding: [45, 45] });
+    }
+
+    function runVanOnMap() {
+      if (!routeCoords.length) return;
+      if (animTimer) clearInterval(animTimer);
+
+      let i = 0;
+      const last = routeCoords.length - 1;
+      const step = Math.max(1, Math.floor(last / 50));
+      document.getElementById('mapStatusLabel').textContent = `🚐 فان خالد (أبو عدي) يسير على المسار داخل لبنان...`;
+
+      animTimer = setInterval(() => {
+        if (i >= last) {
+          clearInterval(animTimer);
+          vanMarker.setLatLng(routeCoords[last]);
+          document.getElementById('mapStatusLabel').textContent = `✅ وصل الفان إلى ${dropoff.name}`;
+          return;
+        }
+        vanMarker.setLatLng(routeCoords[i]);
+        i += step;
+      }, 240);
+    }
+
+    function sendWhatsAppOrder() {
+      const passengersText = document.getElementById('passengersCount').options[document.getElementById('passengersCount').selectedIndex].text;
+      const notes = document.getElementById('notesBox').value.trim();
+      const pickupUrl = `https://maps.google.com/?q=${pickup.lat.toFixed(6)},${pickup.lng.toFixed(6)}`;
+      const dropoffUrl = `https://maps.google.com/?q=${dropoff.lat.toFixed(6)},${dropoff.lng.toFixed(6)}`;
+
+      let msg =
+        `السلام عليكم خالد (أبو عدي) - K Tours
+` +
+        `أرغب بطلب رحلة داخل لبنان بالتفاصيل التالية:
+
+` +
+        `• من: ${pickup.name}
+` +
+        `📍 رابط موقع الانطلاق:
+${pickupUrl}
+
+` +
+        `• إلى: ${dropoff.name}
+` +
+        `🏁 رابط موقع الوجهة:
+${dropoffUrl}
+
+` +
+        `• عدد الركاب: ${passengersText}
+` +
+        `• المسافة والأجرة التقديرية: ${tripMeta.km} كم (${tripMeta.fareText})`;
+
+      if (notes) msg += `
+• ملاحظات: ${notes}`;
+      msg += `
+
+شكراً جزيلاً.`;
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    window.addEventListener('DOMContentLoaded', initLebanonMap);
+  </script>
+</body>
+</html>
