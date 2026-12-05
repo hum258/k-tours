@@ -2,410 +2,780 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K Tours — خالد بعلبكي</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#1f3644" />
+  <title>K Tours | خالد بعلبكي — أبو عدي</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
-      --bg: #111317;
-      --card: #191c22;
-      --surface: #22262f;
-      --text: #f3f5f8;
-      --muted: #b6becb;
-      --border: rgba(255, 255, 255, 0.12);
-      --silver-top: #f2f4f7;
-      --silver-mid: #cfd5df;
-      --silver-bot: #aeb6c4;
-      --silver-text: #14171d;
+      --bg-page: #f4f1ea;
+      --bg-card: #fcfbf8;
+      --bg-soft: #eae4da;
+      --navy: #1f3644;
+      --gold: #b58341;
+      --gold-soft: #f2e7d5;
+      --ok-green: #219653;
+      --text-main: #213038;
+      --text-muted: #5d6c75;
+      --border: #dfd8cb;
+      --shadow-card: 0 12px 30px rgba(31, 54, 68, 0.08);
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Cairo", sans-serif;
-      line-height: 1.65;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 14.5px;
+      line-height: 1.7;
+      overflow-x: hidden;
+      min-height: 100vh;
     }
 
-    .wrap {
-      max-width: 560px;
-      margin: 0 auto;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
-    .brand {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-
-    .sub-name {
-      margin: 2px 0 0;
-      font-size: 16px;
-      font-weight: 600;
-      color: #e2e7ef;
-    }
-
-    .nick-name {
-      margin: 2px 0 0;
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    .top-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .btn-silver {
-      appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.45);
+    .silver-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.74rem 1.15rem;
       border-radius: 12px;
-      padding: 11px 14px;
-      font-family: "Cairo", sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--silver-text);
-      background: linear-gradient(180deg, var(--silver-top) 0%, var(--silver-mid) 52%, var(--silver-bot) 100%);
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-decoration: none;
+      color: var(--navy);
+      background: linear-gradient(145deg, #ffffff 0%, #e7ecf1 50%, #cfd7e0 100%);
+      border: 1.5px solid #bcc6d0;
+      box-shadow: 0 5px 15px rgba(31, 54, 68, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       cursor: pointer;
-      text-align: center;
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-
-    .btn-silver:hover {
-      filter: brightness(1.04);
-    }
-
-    .btn-silver:active {
-      transform: scale(0.99);
-    }
-
-    .hero-box {
-      border-radius: 14px;
+      position: relative;
       overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      margin-bottom: 14px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
-    .hero-box img {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
+    .silver-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+      animation: silverGlide 4.5s infinite ease-in-out;
     }
 
-    .story-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
+    @keyframes silverGlide {
+      0%, 65% { left: -130%; }
+      100% { left: 150%; }
     }
 
-    .story-headline {
-      margin: 0 0 8px;
-      text-align: center;
-      font-family: "Amiri", serif;
-      font-size: 20px;
-      font-weight: 700;
-      color: #ffffff;
+    .silver-btn:hover {
+      transform: translateY(-2px);
     }
 
-    .story-text {
-      margin: 0;
-      font-family: "Amiri", serif;
-      font-size: 17.5px;
-      line-height: 1.8;
-      color: #e6ebf2;
-      text-align: justify;
+    .silver-btn-sm {
+      padding: 0.44rem 0.75rem;
+      font-size: 0.76rem;
+      border-radius: 10px;
+      white-space: nowrap;
     }
 
-    .field-stack {
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(244, 241, 234, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 600px;
+      margin: auto;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .brand-stack {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-bottom: 14px;
+      line-height: 1.28;
     }
 
-    .point-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+    .brand-company {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gold);
     }
 
-    .point-label {
-      display: block;
-      font-size: 14px;
+    .brand-person {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--navy);
+      padding-right: 0.35rem;
+    }
+
+    .brand-kunya {
+      font-size: 0.84rem;
       font-weight: 700;
-      margin-bottom: 8px;
-      color: #f3f5f8;
+      color: var(--text-muted);
+      padding-right: 0.18rem;
     }
 
-    .row-controls {
+    .header-actions {
       display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
+      align-items: center;
+      gap: 0.42rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
-    select,
-    input[type="text"] {
-      width: 100%;
-      border-radius: 10px;
+    .mobile-app-shell {
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      padding: 0.9rem 1rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .app-banner-card {
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      background: #14171d;
-      color: var(--text);
-      padding: 10px 12px;
-      font-family: "Cairo", sans-serif;
-      font-size: 14px;
+      border-radius: 20px;
+      padding: 0.95rem;
+      box-shadow: var(--shadow-card);
     }
 
-    .btn-compact {
-      white-space: nowrap;
-      padding: 10px 12px;
-      font-size: 13px;
-    }
-
-    .status-line {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 4px;
-      min-height: 18px;
-    }
-
-    .passengers-row {
-      margin-bottom: 14px;
-    }
-
-    .send-btn {
+    .app-banner-card img {
       width: 100%;
-      padding: 13px 16px;
-      font-size: 15px;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 0.75rem;
     }
 
-    .toast {
-      margin-top: 10px;
-      font-size: 13px;
-      color: #d6dde8;
-      text-align: center;
-      min-height: 20px;
+    .app-hero-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .app-hero-desc {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.85;
+    }
+
+    .app-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0.95rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .stacked-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .stacked-row {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .loc-text-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .check-badge {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ok-green);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .check-badge.show {
+      display: inline-flex;
+    }
+
+    .picker-panel {
+      display: none;
+      background: var(--bg-page);
+      border: 1.5px solid var(--gold);
+      border-radius: 13px;
+      padding: 0.72rem;
+    }
+
+    .picker-panel.open {
+      display: block;
+    }
+
+    .picker-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .picker-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .regions-select {
+      width: 100%;
+      padding: 0.62rem 0.75rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .field-box label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .field-box select {
+      width: 100%;
+      padding: 0.62rem 0.75rem;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 14.5px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 310px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+    }
+
+    #khaledMap {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .distance-bar {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .shortcut-hint {
+      display: none;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .shortcut-hint.show {
+      display: block;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="header">
-        <h1 class="brand">K Tours</h1>
-        <div class="sub-name">خالد بعلبكي</div>
-        <div class="nick-name">أبو عدي</div>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="brand-stack">
+        <span class="brand-company">K Tours</span>
+        <span class="brand-person">خالد بعلبكي</span>
+        <span class="brand-kunya">أبو عدي</span>
       </div>
 
-      <div class="top-actions">
-        <button type="button" class="btn-silver" id="shareBtn">مشاركة الرابط</button>
-        <button type="button" class="btn-silver" id="shortcutBtn">تثبيت اختصار</button>
-      </div>
+      <div class="header-actions">
+        <button type="button" class="silver-btn silver-btn-sm" id="shareSiteBtn" onclick="shareWebsiteOnly()">
+          <span id="shareSiteLabel">مشاركة الرابط</span>
+        </button>
 
-      <div class="hero-box">
-        <img src="van-luxury.jpg" alt="فان سياحي مطل على الجبال والبحر" />
+        <button type="button" class="silver-btn silver-btn-sm" id="chromeShortcutBtn" onclick="addChromeShortcut()">
+          <span id="chromeShortcutLabel">تثبيت اختصار</span>
+        </button>
       </div>
+    </div>
+  </header>
 
-      <div class="story-box">
-        <h2 class="story-headline">🇱🇧 رحلات راقية ومريحة في ربوع لبنان 🇱🇧</h2>
-        <p class="story-text">
-          تنقّلوا بكل هدوء واطمئنان عبر الساحل والجبل والمدن اللبنانية على متن مركبة مكيّفة وواسعة تتسع لأربعة عشر راكباً، مصممة لتمنح العائلات والزوار رحلة مريحة منظمة بعيداً عن عناء الطريق. نحرص على دقة المواعيد، وسلاسة المسار، وخدمة شخصية تحترم وقتكم وتجعل كل مشوار تجربة ممتعة من لحظة الانطلاق حتى الوصول.
-        </p>
-      </div>
+  <main class="mobile-app-shell">
+    <section class="app-banner-card">
+      <img src="van-luxury.jpg" alt="رحلات مريحة وآمنة إلى جميع المناطق اللبنانية" />
+      <h1 class="app-hero-title">رحلات مريحة وآمنة إلى جميع المناطق اللبنانية</h1>
+      <p class="app-hero-desc">مركبة مكيّفة وواسعة تتسع لأربعة عشر راكباً لتأمين تنقلاتكم ومشاويركم العائلية والخاصة في مختلف المناطق اللبنانية بكل راحة واطمئنان، مع التزام تام بالمواعيد وقيادة هادئة من لحظة الانطلاق وحتى الوصول إلى وجهتكم.</p>
+    </section>
 
-      <div class="field-stack">
-        <div class="point-box">
-          <label class="point-label" for="pickupArea">تحديد موقعي</label>
-          <div class="row-controls">
-            <select id="pickupArea">
-              <option value="">اختر المدينة أو البلدة</option>
-              <option value="بيروت">بيروت</option>
-              <option value="جونية">جونية</option>
-              <option value="جبيل">جبيل</option>
-              <option value="البترون">البترون</option>
-              <option value="طرابلس">طرابلس</option>
-              <option value="زحلة">زحلة</option>
-              <option value="شتورة">شتورة</option>
-              <option value="بعلبك">بعلبك</option>
-              <option value="صيدا">صيدا</option>
-              <option value="صور">صور</option>
-              <option value="عاليه">عاليه</option>
-              <option value="بحمدون">بحمدون</option>
-              <option value="بيت الدين">بيت الدين</option>
-              <option value="الأرز">الأرز</option>
-            </select>
+    <div class="shortcut-hint" id="shortcutHint"></div>
+
+    <section class="app-panel">
+      <div class="stacked-pair">
+        <div class="stacked-row">
+          <div class="loc-text-wrap">
+            <span class="check-badge" id="locMark">✓</span>
+            <span id="locLabel">نقطة الانطلاق</span>
           </div>
-          <div class="row-controls">
-            <input type="text" id="pickupStreet" placeholder="ابحث عن شارع أو حي أو اكتب نقطة الانطلاق" />
-            <button type="button" class="btn-silver btn-compact" id="autoLocBtn">تحديد الموقع تلقائي</button>
-          </div>
-          <div class="status-line" id="pickupStatus"></div>
+          <button type="button" class="silver-btn silver-btn-sm" onclick="openPlacePicker('pickup')">
+            <span>تحديد موقعي</span>
+          </button>
         </div>
 
-        <div class="point-box">
-          <label class="point-label" for="dropoffArea">تحديد الوجهة</label>
-          <div class="row-controls">
-            <select id="dropoffArea">
-              <option value="">اختر المدينة أو البلدة</option>
-              <option value="بيروت">بيروت</option>
-              <option value="جونية">جونية</option>
-              <option value="جبيل">جبيل</option>
-              <option value="البترون">البترون</option>
-              <option value="طرابلس">طرابلس</option>
-              <option value="زحلة">زحلة</option>
-              <option value="شتورة">شتورة</option>
-              <option value="بعلبك">بعلبك</option>
-              <option value="صيدا">صيدا</option>
-              <option value="صور">صور</option>
-              <option value="عاليه">عاليه</option>
-              <option value="بحمدون">بحمدون</option>
-              <option value="بيت الدين">بيت الدين</option>
-              <option value="الأرز">الأرز</option>
-            </select>
+        <div class="stacked-row">
+          <div class="loc-text-wrap">
+            <span class="check-badge" id="destMark">✓</span>
+            <span id="destLabel">وجهة الوصول</span>
           </div>
-          <div class="row-controls">
-            <input type="text" id="dropoffStreet" placeholder="ابحث عن شارع أو منطقة الوجهة في لبنان" />
-          </div>
-          <div class="status-line" id="dropoffStatus"></div>
+          <button type="button" class="silver-btn silver-btn-sm" onclick="openPlacePicker('dropoff')">
+            <span>تحديد الوجهة</span>
+          </button>
         </div>
       </div>
 
-      <div class="passengers-row">
-        <label class="point-label" for="passengersCount">عدد الركاب</label>
-        <select id="passengersCount">
-          <option value="راكب واحد">راكب واحد</option>
-          <option value="راكبان">راكبان</option>
-          <option value="ثلاثة ركاب">ثلاثة ركاب</option>
-          <option value="أربعة ركاب">أربعة ركاب</option>
-          <option value="خمسة ركاب">خمسة ركاب</option>
-          <option value="ستة ركاب">ستة ركاب</option>
-          <option value="سبعة ركاب">سبعة ركاب</option>
-          <option value="ثمانية ركاب">ثمانية ركاب</option>
-          <option value="تسعة ركاب">تسعة ركاب</option>
-          <option value="عشرة ركاب">عشرة ركاب</option>
-          <option value="أحد عشر راكباً">أحد عشر راكباً</option>
-          <option value="اثنا عشر راكباً">اثنا عشر راكباً</option>
-          <option value="ثلاثة عشر راكباً">ثلاثة عشر راكباً</option>
-          <option value="أربعة عشر راكباً">أربعة عشر راكباً</option>
+      <div class="picker-panel" id="placePickerPanel">
+        <div class="picker-top-bar">
+          <span class="picker-title" id="pickerModeTitle">مناطق لبنان</span>
+          <button type="button" class="silver-btn silver-btn-sm" id="autoGpsBtn" onclick="detectCurrentLocation()">
+            <span>تحديد موقع تلقائي</span>
+          </button>
+        </div>
+
+        <select class="regions-select" id="lebTownsSelect" onchange="chooseLebTown(this.value)">
+          <option value="">-- اختر المنطقة في لبنان --</option>
+          <optgroup label="بيروت وضواحيها">
+            <option value="33.8938,35.5018|بيروت - وسط المدينة">بيروت</option>
+            <option value="33.8209,35.4884|مطار رفيق الحريري الدولي">مطار رفيق الحريري الدولي</option>
+            <option value="33.8886,35.4955|الحمرا - بيروت">الحمرا</option>
+            <option value="33.8869,35.5131|الأشرفية - بيروت">الأشرفية</option>
+            <option value="33.8547,35.5556|بعبدا">بعبدا</option>
+            <option value="33.8617,35.5317|الضاحية الجنوبية - بيروت">الضاحية الجنوبية</option>
+            <option value="33.8833,35.5500|سن الفيل والدكوانة">سن الفيل والدكوانة</option>
+            <option value="33.9167,35.5833|أنطلياس وجل الديب">أنطلياس وجل الديب</option>
+          </optgroup>
+          <optgroup label="البقاع وبعلبك والهرمل">
+            <option value="33.8167,35.8500|شتورا - البقاع">شتورا</option>
+            <option value="33.8467,35.9022|زحلة - البقاع">زحلة</option>
+            <option value="33.8106,35.8878|تعلبايا وسعدنايل">تعلبايا وسعدنايل</option>
+            <option value="33.7769,35.8975|قب إلياس">قب إلياس</option>
+            <option value="33.7294,35.9328|عنجر ومجدل عنجر">عنجر ومجدل عنجر</option>
+            <option value="33.7431,35.8531|بر إلياس">بر إلياس</option>
+            <option value="33.8833,35.9833|رياق">رياق</option>
+            <option value="34.0058,36.2181|بعلبك">بعلبك</option>
+            <option value="34.1258,36.2981|اللبوة والعين">اللبوة والعين</option>
+            <option value="34.1858,36.3481|رأس بعلبك والقاع">رأس بعلبك والقاع</option>
+            <option value="34.2058,36.3881|الهرمل">الهرمل</option>
+            <option value="33.6289,35.7833|جب جنين - البقاع الغربي">جب جنين</option>
+            <option value="33.6667,35.8167|القرعون وصغبين">القرعون وصغبين</option>
+            <option value="33.6933,35.7222|مشغرة">مشغرة</option>
+            <option value="33.5950,35.7550|كامد اللوز وغزة">كامد اللوز وغزة</option>
+            <option value="33.4489,35.6589|راشيا الوادي">راشيا الوادي</option>
+          </optgroup>
+          <optgroup label="جبل لبنان وكسروان">
+            <option value="33.8050,35.6000|عاليه">عاليه</option>
+            <option value="33.8950,35.6467|بحمدون">بحمدون</option>
+            <option value="33.8333,35.6833|صوفر">صوفر</option>
+            <option value="33.7850,35.5750|الشويفات">الشويفات</option>
+            <option value="33.6967,35.5822|دير القمر وبيت الدين">دير القمر وبيت الدين</option>
+            <option value="33.6500,35.5000|بعقلين والشوف">بعقلين والشوف</option>
+            <option value="33.9083,35.6833|برمانا وبيت مري">برمانا وبيت مري</option>
+            <option value="33.9333,35.7167|بكفيا">بكفيا</option>
+            <option value="33.9808,35.6178|جونية">جونية</option>
+            <option value="34.0167,35.6500|غزير والصفرا">غزير والصفرا</option>
+            <option value="34.0000,35.8000|فاريا وكفردبيان">فاريا وكفردبيان</option>
+            <option value="34.1236,35.6511|جبيل">جبيل</option>
+          </optgroup>
+          <optgroup label="الشمال وعكار">
+            <option value="34.2608,35.6589|البترون">البترون</option>
+            <option value="34.3167,35.7333|أميون والكورة">أميون والكورة</option>
+            <option value="34.2500,36.0167|بشري والأرز">بشري والأرز</option>
+            <option value="34.3950,35.8950|زغرتا وإهدن">زغرتا وإهدن</option>
+            <option value="34.4367,35.8497|طرابلس">طرابلس</option>
+            <option value="34.4667,35.9333|الضنية والمنية">المنية والضنية</option>
+            <option value="34.5450,36.0781|حلبا - عكار">حلبا - عكار</option>
+            <option value="34.5833,36.2167|القبيات وعندقت">القبيات وعندقت</option>
+          </optgroup>
+          <optgroup label="الجنوب والنبطية">
+            <option value="33.5631,35.3689|صيدا">صيدا</option>
+            <option value="33.5417,35.5333|جزين">جزين</option>
+            <option value="33.4333,35.3000|الصرفند والزهراني">الصرفند والزهراني</option>
+            <option value="33.2705,35.2038|صور">صور</option>
+            <option value="33.1167,35.1333|الناقورة">الناقورة</option>
+            <option value="33.3779,35.4839|النبطية">النبطية</option>
+            <option value="33.2378,35.6022|مرجعيون والخيام">مرجعيون والخيام</option>
+            <option value="33.1200,35.4300|بنت جبيل">بنت جبيل</option>
+            <option value="33.3967,35.6833|حاصبيا">حاصبيا</option>
+          </optgroup>
         </select>
       </div>
 
-      <button type="button" class="btn-silver send-btn" id="sendWhatsappBtn">إرسال الطلب عبر واتساب</button>
-      <div class="toast" id="toastMsg"></div>
-    </div>
-  </div>
+      <div class="field-box">
+        <label for="passengersSelect">عدد الركاب</label>
+        <select id="passengersSelect" onchange="drawRoute(true)">
+          <option value="راكب واحد">راكب واحد</option>
+          <option value="راكبان">راكبان</option>
+          <option value="من ثلاثة إلى خمسة ركاب">من ثلاثة إلى خمسة ركاب</option>
+          <option value="من ستة إلى عشرة ركاب">من ستة إلى عشرة ركاب</option>
+          <option value="المركبة كاملة (أربعة عشر راكباً)">المركبة كاملة (أربعة عشر راكباً)</option>
+        </select>
+      </div>
 
+      <div class="map-frame">
+        <div id="khaledMap"></div>
+      </div>
+
+      <div class="distance-bar">
+        <span>المسافة التقديرية بين النقطتين</span>
+        <strong id="kmCounterText">45 كم</strong>
+      </div>
+
+      <button type="button" class="silver-btn" style="width:100%;" onclick="sendWhatsAppWithMapLink()">
+        <span>إرسال الطلب عبر واتساب مع رابط الموقع</span>
+      </button>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
-    const DRIVER_PHONE = "96170000000";
-    let gpsCoords = null;
+    const WHATSAPP_NUMBER = "96171042275";
+    let activePickerMode = "dropoff";
+    let pickup = { name: "شتورا - البقاع", lat: 33.8167, lng: 35.8500 };
+    let dropoff = { name: "بيروت - وسط المدينة", lat: 33.8938, lng: 35.5018 };
+    let map, pickupMarker, dropoffMarker, routeLine;
+    let deferredInstallPrompt = null;
 
-    const toastMsg = document.getElementById("toastMsg");
-    const pickupArea = document.getElementById("pickupArea");
-    const pickupStreet = document.getElementById("pickupStreet");
-    const pickupStatus = document.getElementById("pickupStatus");
-    const dropoffArea = document.getElementById("dropoffArea");
-    const dropoffStreet = document.getElementById("dropoffStreet");
-    const dropoffStatus = document.getElementById("dropoffStatus");
-    const passengersCount = document.getElementById("passengersCount");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
 
-    function showToast(text) {
-      toastMsg.textContent = text;
+    async function addChromeShortcut() {
+      const hint = document.getElementById("shortcutHint");
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          document.getElementById("chromeShortcutLabel").textContent = "تم التثبيت ✓";
+          hint.classList.remove("show");
+        }
+        return;
+      }
+      hint.textContent = "لإضافة اختصار كروم إلى الشاشة الرئيسية: اضغط على النقاط الثلاث (⋮) في أعلى متصفح كروم ثم اختر «إضافة إلى الشاشة الرئيسية».";
+      hint.classList.toggle("show");
     }
 
-    document.getElementById("shareBtn").addEventListener("click", async () => {
-      const url = window.location.href;
+    async function shareWebsiteOnly() {
       if (navigator.share) {
         try {
           await navigator.share({
-            title: "K Tours — خالد بعلبكي",
-            text: "رحلات راقية ومريحة في ربوع لبنان — K Tours",
-            url
+            title: "K Tours — خالد بعلبكي (أبو عدي)",
+            text: "رحلات مريحة وآمنة إلى جميع المناطق اللبنانية",
+            url: window.location.href
           });
-          return;
-        } catch (_) {}
+        } catch (e) {}
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(window.location.href);
+        document.getElementById("shareSiteLabel").textContent = "تم نسخ الرابط ✓";
       }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(url);
-        showToast("تم نسخ رابط الموقع.");
-      } else {
-        showToast(url);
-      }
-    });
+    }
 
-    document.getElementById("shortcutBtn").addEventListener("click", () => {
-      showToast("من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» لإنشاء اختصار الموقع.");
-    });
+    function makePin(label, bg) {
+      return L.divIcon({
+        className: 'pin-item',
+        html: `<div style="background:${bg};color:#fff;padding:3px 9px;border-radius:999px;font-family:Cairo,sans-serif;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.22);">${label}</div>`,
+        iconSize: [86, 24],
+        iconAnchor: [43, 12]
+      });
+    }
 
-    document.getElementById("autoLocBtn").addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        pickupStatus.textContent = "المتصفح لا يدعم تحديد الموقع التلقائي.";
+    function initMap() {
+      map = L.map('khaledMap', { zoomControl: true }).setView([33.85, 35.75], 9);
+
+      const streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Esri Street Map'
+      });
+      const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Esri Satellite'
+      });
+
+      streetLayer.addTo(map);
+      L.control.layers({ "خريطة الطرق": streetLayer, "قمر صناعي": satelliteLayer }).addTo(map);
+
+      pickupMarker = L.marker([pickup.lat, pickup.lng], {
+        icon: makePin('الانطلاق', '#219653'),
+        draggable: true
+      }).addTo(map);
+
+      dropoffMarker = L.marker([dropoff.lat, dropoff.lng], {
+        icon: makePin('الوجهة', '#b58341'),
+        draggable: true
+      }).addTo(map);
+
+      pickupMarker.on('dragend', async (e) => {
+        const p = e.target.getLatLng();
+        const label = await getStreetOrArea(p.lat, p.lng);
+        pickup = { name: label, lat: p.lat, lng: p.lng };
+        setLocMark(label);
+        drawRoute(false);
+      });
+
+      dropoffMarker.on('dragend', async (e) => {
+        const p = e.target.getLatLng();
+        const label = await getStreetOrArea(p.lat, p.lng);
+        dropoff = { name: label, lat: p.lat, lng: p.lng };
+        setDestMark(label);
+        drawRoute(false);
+      });
+
+      map.on('click', async (e) => {
+        const label = await getStreetOrArea(e.latlng.lat, e.latlng.lng);
+        if (activePickerMode === "pickup") {
+          pickup = { name: label, lat: e.latlng.lat, lng: e.latlng.lng };
+          pickupMarker.setLatLng([e.latlng.lat, e.latlng.lng]);
+          setLocMark(label);
+        } else {
+          dropoff = { name: label, lat: e.latlng.lat, lng: e.latlng.lng };
+          dropoffMarker.setLatLng([e.latlng.lat, e.latlng.lng]);
+          setDestMark(label);
+        }
+        drawRoute(false);
+      });
+
+      drawRoute(true);
+    }
+
+    function setLocMark(label) {
+      document.getElementById('locMark').classList.add('show');
+      document.getElementById('locLabel').textContent = label;
+    }
+
+    function setDestMark(label) {
+      document.getElementById('destMark').classList.add('show');
+      document.getElementById('destLabel').textContent = label;
+    }
+
+    function openPlacePicker(mode) {
+      const panel = document.getElementById('placePickerPanel');
+      const title = document.getElementById('pickerModeTitle');
+      const gpsBtn = document.getElementById('autoGpsBtn');
+      const selectEl = document.getElementById('lebTownsSelect');
+
+      if (panel.classList.contains('open') && activePickerMode === mode) {
+        panel.classList.remove('open');
         return;
       }
-      pickupStatus.textContent = "جارٍ تحديد موقعك الحالي...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          gpsCoords = { lat, lng };
-          if (!pickupStreet.value.trim()) {
-            pickupStreet.value = `إحداثيات GPS (${lat}, ${lng})`;
-          }
-          pickupStatus.textContent = `تم تحديد الموقع تلقائياً: ${lat}, ${lng}`;
-        },
-        () => {
-          pickupStatus.textContent = "تعذّر الوصول إلى الموقع؛ اختر المدينة أو اكتب الشارع يدوياً.";
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    });
 
-    document.getElementById("sendWhatsappBtn").addEventListener("click", () => {
-      const origin = [pickupArea.value, pickupStreet.value.trim()].filter(Boolean).join(" — ") || "غير محدد";
-      const destination = [dropoffArea.value, dropoffStreet.value.trim()].filter(Boolean).join(" — ") || "غير محدد";
-      const passengers = passengersCount.value;
+      activePickerMode = mode;
+      selectEl.value = "";
 
-      let lines = [
-        "مرحباً K Tours (خالد بعلبكي - أبو عدي)، أود حجز رحلة:",
-        `• نقطة الانطلاق: ${origin}`,
-        `• الوجهة: ${destination}`,
-        `• عدد الركاب: ${passengers}`
-      ];
-
-      if (gpsCoords) {
-        lines.push(`• رابط الموقع على الخريطة: https://maps.google.com/?q=${gpsCoords.lat},${gpsCoords.lng}`);
+      if (mode === "pickup") {
+        title.textContent = "مناطق لبنان — نقطة الانطلاق";
+        gpsBtn.style.display = "inline-flex";
+      } else {
+        title.textContent = "مناطق لبنان — وجهة الوصول";
+        gpsBtn.style.display = "none";
       }
 
-      const encoded = encodeURIComponent(lines.join("\n"));
-      const waUrl = `https://wa.me/${DRIVER_PHONE}?text=${encoded}`;
-      window.open(waUrl, "_blank", "noopener");
-    });
+      panel.classList.add('open');
+    }
+
+    async function getStreetOrArea(lat, lng) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17&addressdetails=1&accept-language=ar`);
+        if (res.ok) {
+          const d = await res.json();
+          const a = d.address || {};
+          const street = a.road || a.pedestrian || a.highway || a.residential || a.street || "";
+          const area = a.suburb || a.neighbourhood || a.town || a.city || a.village || a.state || "";
+          if (street && area) return `شارع ${street.replace(/^شارع\s*/i, '')} - ${area}`;
+          if (street) return `شارع ${street.replace(/^شارع\s*/i, '')}`;
+          if (area) return area;
+        }
+      } catch (e) {}
+      return `الموقع (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+    }
+
+    function detectCurrentLocation() {
+      const txt = document.getElementById('locLabel');
+      if (!navigator.geolocation) return;
+
+      txt.textContent = "جارٍ تحديد موقعك...";
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const label = await getStreetOrArea(lat, lng);
+
+          pickup = { name: label, lat, lng };
+          pickupMarker.setLatLng([lat, lng]);
+          setLocMark(label);
+          document.getElementById('placePickerPanel').classList.remove('open');
+          map.setView([lat, lng], 15, { animate: true });
+          await drawRoute(false);
+        },
+        () => {
+          txt.textContent = "يرجى تفعيل GPS في الهاتف";
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function chooseLebTown(val) {
+      if (!val) return;
+      const parts = val.split('|');
+      const coords = parts[0].split(',');
+      const lat = parseFloat(coords[0]);
+      const lng = parseFloat(coords[1]);
+      const name = parts[1];
+
+      if (activePickerMode === "pickup") {
+        pickup = { name, lat, lng };
+        pickupMarker.setLatLng([lat, lng]);
+        setLocMark(name);
+      } else {
+        dropoff = { name, lat, lng };
+        dropoffMarker.setLatLng([lat, lng]);
+        setDestMark(name);
+      }
+
+      document.getElementById('placePickerPanel').classList.remove('open');
+      drawRoute(true);
+    }
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return Math.max(2, Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 1.25));
+    }
+
+    async function drawRoute(fit) {
+      let km = calcDistanceKm(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng);
+      let coords = [[pickup.lat, pickup.lng], [dropoff.lat, dropoff.lng]];
+
+      try {
+        const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${pickup.lng},${pickup.lat};${dropoff.lng},${dropoff.lat}?overview=full&geometries=geojson`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.routes && data.routes[0]) {
+            km = Math.max(1, Math.round(data.routes[0].distance / 1000));
+            coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+          }
+        }
+      } catch (e) {}
+
+      document.getElementById('kmCounterText').textContent = `${km} كم`;
+
+      if (routeLine) map.removeLayer(routeLine);
+      routeLine = L.polyline(coords, {
+        color: '#1f3644',
+        weight: 4,
+        opacity: 0.88
+      }).addTo(map);
+
+      if (fit) {
+        map.fitBounds(routeLine.getBounds(), { padding: [36, 36] });
+      }
+    }
+
+    function getGoogleMapsLink() {
+      return `https://maps.google.com/?q=${pickup.lat.toFixed(6)},${pickup.lng.toFixed(6)}`;
+    }
+
+    function sendWhatsAppWithMapLink() {
+      const passengers = document.getElementById('passengersSelect').value;
+      const gmapUrl = getGoogleMapsLink();
+      const msg =
+        `السلام عليكم خالد (أبو عدي) - K Tours\n` +
+        `• عدد الركاب: ${passengers}\n` +
+        `• موقعي: ${pickup.name}\n` +
+        `• رابط خرائط غوغل لموقعي:\n${gmapUrl}\n` +
+        `• الوجهة: ${dropoff.name}`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    window.addEventListener('DOMContentLoaded', initMap);
   </script>
 </body>
 </html>
