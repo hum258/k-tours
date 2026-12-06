@@ -1,0 +1,22 @@
+{
+  "name": "K Tours - خالد بعلبكي",
+  "short_name": "K Tours",
+  "description": "رحلات مريحة وآمنة في ربوع لبنان - K Tours",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#f4f1ea",
+  "theme_color": "#1f3644",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
